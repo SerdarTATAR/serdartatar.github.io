@@ -329,6 +329,7 @@ async function loadData(){
   const v=await r.json();
   arch=v.mimari.filter(p=>p.gorseller.length).map(toSite);       // fotoğrafı olmayan proje sitede görünmez
   interior=v.ic.filter(p=>p.gorseller.length).map(toSite);
+  const hc=$('#hcount'); if(hc) hc.textContent='01 — '+pad(arch.length);
 }
 const pad=n=>String(n).padStart(2,'0');
 
@@ -371,14 +372,16 @@ function show(k,instant){
   mThumbs.children[idx]?.scrollIntoView({block:'nearest',inline:'center',behavior:reduced?'auto':'smooth'});
   const nx=new Image(); nx.src=(small()?cur.th:cur.img)[(idx+1)%cur.img.length];
 }
-function closeModal(){ modal.classList.remove('open'); document.body.classList.remove('locked'); lastFocus?.focus(); }
+function closeModal(){ modal.classList.remove('open'); document.body.classList.remove('locked'); lastFocus?.focus({preventScroll:true}); }
 $('#mClose').onclick=closeModal; $('#mPrev').onclick=()=>show(idx-1); $('#mNext').onclick=()=>show(idx+1);
 document.addEventListener('keydown',e=>{
   if(!modal.classList.contains('open'))return;
   if(e.key==='Escape')closeModal(); if(e.key==='ArrowLeft')show(idx-1); if(e.key==='ArrowRight')show(idx+1);
 });
-let tx=0; $('#mStage').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
-$('#mStage').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>50) show(idx+(d<0?1:-1));});
+let tx=0, ty=0, tek=true;
+$('#mStage').addEventListener('touchstart',e=>{tek=e.touches.length===1; tx=e.touches[0].clientX; ty=e.touches[0].clientY;},{passive:true});
+$('#mStage').addEventListener('touchmove',e=>{if(e.touches.length>1) tek=false;},{passive:true});
+$('#mStage').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx, y=e.changedTouches[0].clientY-ty; if(tek&&Math.abs(d)>50&&Math.abs(d)>Math.abs(y)) show(idx+(d<0?1:-1));});
 $('#heroTag').onclick=()=>{ const p=arch.find(x=>x.t==='Kumburgaz Villa')||arch[0]; if(p) openModal(p); };
 
 function renderProjects(){
@@ -396,6 +399,10 @@ arch.forEach((p,i)=>{
 
 /* ---------- İç mimari: filtre + mozaik ---------- */
 const mosaic=$('#mosaic'), filters=$('#filters');
+function mozaikDuzenle(){   // telefonda her üç projeden biri geniş; tek kalan son proje de geniş olur
+  const g=[...mosaic.querySelectorAll('.tile:not(.hidden)')];
+  g.forEach((t,i)=>t.classList.toggle('mw',i%3===0||(i===g.length-1&&i%3===1)));
+}
 const pattern=['wide tall','','','tall','wide','','','wide','','tall','','wide'];
 interior.forEach((p,i)=>{
   const el=document.createElement('article');
@@ -406,6 +413,7 @@ interior.forEach((p,i)=>{
   el.onclick=()=>openModal(p); el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(p)}};
   mosaic.appendChild(el);
 });
+mozaikDuzenle();
 [['all','Tümü'],...Object.entries(CATS)].forEach(([k,v],i)=>{
   const n=k==='all'?interior.length:interior.filter(p=>p.c===k).length;
   if(!n) return;
@@ -415,6 +423,7 @@ interior.forEach((p,i)=>{
     const apply=()=>{
       filters.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('active',c===b);c.setAttribute('aria-pressed',c===b)});
       mosaic.querySelectorAll('.tile').forEach(t=>t.classList.toggle('hidden',k!=='all'&&t.dataset.c!==k));
+      mozaikDuzenle();
     };
     if(document.startViewTransition&&!reduced) document.startViewTransition(apply); else apply();
   };
