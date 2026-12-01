@@ -245,9 +245,14 @@ section{position:relative}
 .stat span{color:var(--muted)}
 
 .hscroll{position:relative}
-.hsticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.hsticky{position:relative;padding:clamp(90px,11vw,150px) 0 clamp(60px,7vw,100px)}
 .hhead{display:flex;justify-content:space-between;align-items:end;padding:0 var(--gutter);margin-bottom:34px;gap:20px}
-.htrack{display:flex;gap:clamp(16px,2.4vw,36px);padding:0 var(--gutter);will-change:transform}
+.htrack{display:flex;gap:clamp(16px,2.4vw,36px);padding:0 var(--gutter) 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.htrack::-webkit-scrollbar{display:none}
+.hnav{display:flex;align-items:center;gap:14px}
+.hbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:18px;transition:background .3s,color .3s,opacity .3s}
+.hbtn:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.hbtn:disabled{opacity:.3;cursor:default}
 .hcard{flex:0 0 clamp(300px,46vw,760px);cursor:pointer;position:relative}
 .hcard:nth-child(even){margin-top:8vh}
 .hcard-img{position:relative;aspect-ratio:16/11;overflow:hidden;border-radius:3px;background:var(--paper)}
@@ -543,7 +548,8 @@ body.locked .wa{opacity:0;pointer-events:none}
 @media (max-width:760px){
   :root{--header-h:68px}
   .brand img{height:32px}
-  .hsticky{position:relative;height:auto;padding:90px 0 40px}
+  .hsticky{padding:90px 0 40px}
+  .hbtn{display:none}
   .hscroll{height:auto!important}
   .htrack{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;padding-bottom:10px;scrollbar-width:none}
   .hcard{flex-basis:82vw;scroll-snap-align:center}
